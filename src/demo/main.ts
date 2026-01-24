@@ -6,7 +6,6 @@ import { ContainerManager, ContainerInitializer } from '../'
 
 import {
   EdgeDockingPlugin,
-  LoggingPlugin,
   SnappingPlugin,
   StatePersistencePlugin
 } from '../plugins'
@@ -95,7 +94,7 @@ class ContainerManagerDemo
   private isGlobalPinned: boolean = false
   private pinButton: HTMLButtonElement | null = null
   private dIcons = ContainerManagerDemo.directionToIconMap()
-  private parentContainers: Map<string, HTMLElement> = new Map()
+  // private parentContainers: Map<string, HTMLElement> = new Map()
   private hideTimeout: number | null = null
   private currentHoveredContainerId: string | null = null
   private isAnyContainerDragging: boolean = false
@@ -149,7 +148,7 @@ class ContainerManagerDemo
     this.updateClosedContainersInfo()
   }
 
-  // ---------- МЕТОДЫ СОХРАНЕНИЯ СОСТОЯНИЯ ----------
+  // ---------- SAVE STATE METHODS ------------
 
   /**
    * Save state of all open containers
@@ -595,18 +594,6 @@ class ContainerManagerDemo
     }
 
     const content = await this.getContentForSavedState(containerId, savedState)
-
-    // Find or create parent element
-    let parentElement: HTMLElement | undefined
-    if (savedState.parentElementId) {
-      parentElement = document.getElementById(savedState.parentElementId) || undefined
-
-      // If parent element doesn't exist but this is a parent-constrained container, create it
-      if (!parentElement && containerId === 'demo-parent-constrained-container') {
-        parentElement = this.createParentElement(savedState.parentElementId)
-      }
-    }
-
     // Use the exact saved coordinates.
     const config = this.demoFactory.getDemoConfig(containerId)
 
@@ -623,7 +610,7 @@ class ContainerManagerDemo
       draggingDirection: savedState.draggingDirection,
       useSnapping: savedState.useSnapping,
       containerId,
-      parentElement,
+      parentElement: undefined,
       boundaries: config?.boundaries || savedState.boundaries || {},
       constrainToParent: !!savedState.parentElementId,
       restoreState: true,
@@ -709,31 +696,6 @@ class ContainerManagerDemo
   }
 
   /**
-   * Create parent element for constrained containers
-   */
-  private createParentElement(elementId: string): HTMLElement
-  {
-    const parentElement = document.createElement('div')
-    parentElement.id = elementId
-    parentElement.className = 'container-parent'
-    parentElement.style.cssText = `
-      position: relative;
-      top: 100px;
-      left: 100px;
-      min-height: 200px;
-      max-width: 60%;
-      background: rgba(255, 255, 255, 0.1);
-      border: 2px dashed rgb(66, 153, 225);
-      border-radius: 8px;`
-
-    document.body.appendChild(parentElement)
-
-    this.parentContainers.set(elementId, parentElement)
-
-    return parentElement
-  }
-
-  /**
    * Create initial demo containers
    */
   private async createDemoContainers(): Promise<void>
@@ -800,10 +762,8 @@ class ContainerManagerDemo
       height: 240
     })
 
-    await this.createParentConstrainedContainer()
     await this.createCustomBoundariesContainer()
   }
-
 
   /**
    * Create container with custom boundaries
@@ -837,138 +797,6 @@ class ContainerManagerDemo
         directions: ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
       },
       isDemoContainer: true
-    })
-  }
-
-  /**
-   * Create parent-constrained container with proper initialization sequence
-   */
-  private async createParentConstrainedContainer(): Promise<void>
-  {
-    const config = this.demoFactory.getDemoConfig('demo-parent-constrained-container')
-    if (!config) return
-
-    const content = await this.demoFactory.createDemoContent(
-      'demo-parent-constrained-container',
-      config
-    )
-
-    // Create a parent element for demonstration
-    const parentElementId = 'parent-demo-parent-constrained-container'
-    const parentElement = this.createParentElement(parentElementId)
-
-    // Creating a container inside the parent element
-    const container = document.createElement('div')
-    container.className = 'container advanced-container new'
-    container.style.width = '300px'
-    container.style.height = '200px'
-    container.style.borderColor = config.color
-
-    // Immediately add the container to the parent element
-    parentElement.appendChild(container)
-
-    // Creating a drag-handle
-    const {
-      dragHandle,
-      pinButton,
-      directionButton,
-      maximizeButton,
-      closeButton
-    } = this.createEnhancedDragHandle(config.title)
-
-    container.appendChild(dragHandle)
-
-    // Creating content
-    const contentElement = document.createElement('div')
-    contentElement.className = 'container-content'
-
-    if (typeof content === 'string') {
-      contentElement.innerHTML = content
-    } else if (content instanceof HTMLElement) {
-      contentElement.appendChild(content)
-    } else if (content.template) {
-      try {
-        contentElement.innerHTML = await this.templateLoader.loadTemplate(content.template)
-      } catch (error) {
-        contentElement.innerHTML = `<div class="template-error">Failed to load template</div>`
-      }
-    }
-
-    container.appendChild(contentElement)
-
-    const containerId = 'demo-parent-constrained-container'
-
-    this.state.push(containerId)
-
-    // Initialize the manager after the container is added to the DOM
-    const manager = new ContainerManager(container, {
-      _uid: containerId,
-      mode: this.isGlobalPinned ? 'pinned' : 'smooth',
-      boundaries: {},
-      constrainToViewport: false,
-      draggingDirection: 'all',
-      constrainToParent: true,
-      autoAdjust: {
-        enabled: true,
-        width: true,
-        height: true
-      },
-      resize: {
-        enabled: true,
-        directions: ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
-      }
-    }) as ContainerManagerInterface
-
-    // Set container metadata for persistence
-    container.dataset.containerType = config.type
-    container.dataset.title = config.title
-    container.dataset.color = config.color
-    container.dataset.useSnapping = String(config.useSnapping || false)
-    container.dataset.maximized = 'false'
-
-    // Install persistence plugin with demo flag
-    manager.use(new StatePersistencePlugin(), {
-      containerId: containerId,
-      isDemo: true
-    })
-
-    // Recalculating for parent restrictions
-    manager.recalculateForParent()
-
-    // Installing plugins
-    // It's an optional plugin that's not needed in a working project.
-    manager.use(new LoggingPlugin(), {
-      containerName: config.title,
-      notificationSystem: this.notificationSystem
-    })
-
-    // Setting up events
-    this.setupContainerEvents(manager, container, pinButton, directionButton, maximizeButton, closeButton, containerId)
-
-    // Register container
-    this.containers.push({
-      element: container,
-      manager,
-      hasSnapping: config.useSnapping || false,
-      type: config.type,
-      _uid: containerId,
-      containerId,
-      isDemoContainer: true
-    })
-
-    this.updateStats()
-    this.updateSnappingStatus()
-
-    setTimeout(() => {
-      container.classList.remove('new')
-    }, 300)
-
-    container.addEventListener('click', () => {
-      this.state.sort(containerId)
-
-      this.containers.forEach(c => {
-        c.element.style.zIndex = this.state.zIndex(c._uid)
-      })
     })
   }
 
@@ -1331,26 +1159,6 @@ class ContainerManagerDemo
       document.body.appendChild(container)
     }
 
-    // Use provided container ID
-    // const containerId = params.containerId!
-    // if (!params.containerId) {
-    //   throw new Error('Container ID is required')
-    // }
-    //
-    // // Set the exact positions and sizes
-    // container.style.width = `${params.width}px`
-    // container.style.height = `${params.height}px`
-    //
-    // if (Reflect.has(params, 'x')) {
-    //   container.style.left = `${params.x}px`
-    // }
-    // if (Reflect.has(params, 'y')) {
-    //   container.style.top = `${params.y}px`
-    // }
-    // if (params.color) {
-    //   container.style.borderColor = params.color
-    // }
-
     // Create enhanced drag handle
     const {
       dragHandle,
@@ -1363,13 +1171,6 @@ class ContainerManagerDemo
     )
 
     container.appendChild(dragHandle)
-
-    // Add container to appropriate parent
-    // if (params.parentElement) {
-    //   params.parentElement.appendChild(container)
-    // } else {
-    //   document.body.appendChild(container)
-    // }
 
     // Creating content after adding it to the DOM
     await this.contentCreator.createContent(params.content, container)
@@ -1399,17 +1200,6 @@ class ContainerManagerDemo
       autoAdjust: params.autoAdjust || { enabled: false, width: false, height: false },
       resize: params.resize || { enabled: true, directions: ['se'] }
     }) as ContainerManagerInterface
-
-    // await ContainerInitializer.initializeContainer(
-    //   container,
-    //   manager,
-    //   {
-    //     width: params.width,
-    //     height: params.height,
-    //     x: params.x,
-    //     y: params.y
-    //   }
-    // )
 
     manager.setState({
       x: params.x || 0,

@@ -1,5 +1,4 @@
 // src/utils/notifications.ts
-// noinspection JSUnusedGlobalSymbols
 
 /**
  * Notification system for displaying toast messages

@@ -1,5 +1,3 @@
-// noinspection JSUnusedGlobalSymbols
-
 /**
  * Demo Container Factory for creating demo container content and configurations
  * Provides consistent content creation for both initial creation and restoration
@@ -52,13 +50,6 @@ export class DemoContainerFactory
       color: '#8b5cf6',
       useSnapping: true,
       description: 'Snapping plugin demo container'
-    },
-    'demo-parent-constrained-container': {
-      type: 'string',
-      title: 'Parent Constrained',
-      color: '#4299e1',
-      useSnapping: false,
-      description: 'Parent-constrained container demo'
     },
     'demo-custom-boundaries-container': {
       type: 'string',
@@ -135,19 +126,6 @@ export class DemoContainerFactory
             <div class="feature-item">✅ Min height: 150px</div>
             <div class="feature-item">✅ Max width: 500px</div>
             <div class="feature-item">✅ Max height: 400px</div>
-          </div>
-        </div>`
-    }
-
-    if (config.title === 'Parent Constrained') {
-      return `
-        <div class="content-section">
-          <h4>${config.title}</h4>
-          <p>This container is constrained to its parent element.</p>
-          <div class="feature-list">
-            <div class="feature-item">✅ Parent-constrained boundaries</div>
-            <div class="feature-item">✅ Auto-adjust width/height</div>
-            <div class="feature-item">✅ Multi-direction resize</div>
           </div>
         </div>`
     }
@@ -241,20 +219,5 @@ export class DemoContainerFactory
     if (contentElement) {
       contentElement.appendChild(infoElement)
     }
-  }
-
-  /**
-   * Get all demo container IDs
-   */
-  getAllDemoContainerIds(): string[]
-  {
-    return [
-      'demo-string-container',
-      'demo-template-container',
-      'demo-element-container',
-      'demo-snapping-container',
-      'demo-parent-constrained-container',
-      'demo-custom-boundaries-container'
-    ]
   }
 }

@@ -1,5 +1,3 @@
-// noinspection JSUnusedGlobalSymbols
-
 import { TemplateLoader } from './index'
 
 /**
