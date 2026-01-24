@@ -1,11 +1,10 @@
 // src/demo/main.ts
 
+import { clickOutside, extendedMap } from '@alekstar79/utility'
+
 import { DemoContainerFactory } from './DemoContainerFactory'
-import {
-  MovementMode,
-  ContainerManager,
-  ContainerInitializer
-} from '../index'
+import { ContainerManager, ContainerInitializer } from '../index'
+
 import {
   EdgeDockingPlugin,
   LoggingPlugin,
@@ -19,8 +18,6 @@ import {
   NotificationSystem,
   TemplateLoader,
   StatsManager,
-  clickOutside,
-  extendedMap,
   getTemplateLoader,
   initializeTemplateSystem,
   getState
@@ -32,6 +29,7 @@ import type {
   ContainerState,
   ContainerManagerInterface,
   DirectionMode,
+  MovementMode,
   ResizeConfig,
 } from '../core/types'
 
@@ -2421,7 +2419,7 @@ class ContainerManagerDemo
    */
   destroy(): void
   {
-    this.containers.forEach(({ manager }) => manager.destroy())
+    this.containers.forEach(({ manager }) => manager.destroy?.())
     this.containers = []
   }
 }

@@ -1,7 +1,8 @@
-import { dirname, extname, resolve } from 'path'
 import { viteStaticCopy } from 'vite-plugin-static-copy'
 import generateFile from 'vite-plugin-generate-file'
 import { defineConfig } from 'vite'
+
+import { dirname, extname, resolve } from 'node:path'
 
 export default defineConfig({
   base: './',
@@ -34,7 +35,7 @@ export default defineConfig({
       external: [],
       output: {
         globals: {},
-        entryFileNames: 'assets/main.js',
+        entryFileNames: 'main.js',
         chunkFileNames: (chunkInfo) => {
           if (chunkInfo.name === 'index') {
             const entryModule = chunkInfo.moduleIds[chunkInfo.moduleIds.length - 1]

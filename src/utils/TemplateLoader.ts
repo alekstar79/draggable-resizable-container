@@ -1,391 +1,7 @@
-// noinspection JSUnusedGlobalSymbols
+import type { LoaderConfig, LoaderMetrics, TemplateConfig, TemplateSource   } from '@alekstar79/template-loader'
+import { TemplateCache, TemplateLoader, TemplateRegistry } from '@alekstar79/template-loader'
 
-/**
- * Unified Template System
- *
- * Architecture: Integrated system with automatic strategy selection
- * Usage: Production-ready solution that works everywhere and is scalable
- *
- * Features:
- * - Automatic strategy selection based on the environment
- * - Built-in support for dev and prod modes
- * - Failover mechanism (if the main strategy fails)
- * - Built-in ServiceWorker support for caching
- * - Telemetry and logging
- */
-
-export type TemplateSource = string | (() => Promise<string>)
-
-export interface TemplateConfig {
-  name: string;
-  source: TemplateSource;
-  metadata?: {
-    cached?: boolean;
-    version?: string;
-    description?: string;
-  };
-}
-
-export interface LoaderConfig {
-  environment?: 'development' | 'production' | 'auto';
-  cache?: boolean;
-  cacheTTL?: number; // ms
-  enableMetrics?: boolean;
-  onError?: (error: TemplateLoadError) => void;
-  onWarn?: (message: string) => void;
-  fallbackTemplate?: string;
-}
-
-export interface TemplateLoadError extends Error {
-  templateName: string;
-  timestamp: Date;
-  retryCount: number;
-  source?: string;
-}
-
-export interface LoaderMetrics {
-  totalLoads: number;
-  totalHits: number;
-  totalMisses: number;
-  totalErrors: number;
-  averageLoadTime: number;  // ms
-  cacheHitRate: number;     // 0-1
-}
-
-/**
- * Template registry with metadata support
- */
-export class TemplateRegistry
-{
-  private templates: Map<string, TemplateConfig> = new Map()
-  private lastUpdated: Map<string, number> = new Map()
-
-  register(config: TemplateConfig): void
-  {
-    if (!config.name.trim()) {
-      throw new Error('Template name cannot be empty')
-    }
-
-    this.templates.set(config.name, config)
-    this.lastUpdated.set(config.name, Date.now())
-  }
-
-  async registerBulk(sources: Record<string, TemplateSource>): Promise<void>
-  {
-    for (const [name, source] of Object.entries(sources)) {
-      this.register({ name, source })
-    }
-  }
-
-  get(name: string): TemplateConfig | undefined
-  {
-    return this.templates.get(name)
-  }
-
-  has(name: string): boolean
-  {
-    return this.templates.has(name)
-  }
-
-  remove(name: string): void
-  {
-    this.templates.delete(name)
-    this.lastUpdated.delete(name)
-  }
-
-  list(): string[]
-  {
-    return Array.from(this.templates.keys())
-  }
-
-  clear(): void
-  {
-    this.templates.clear()
-    this.lastUpdated.clear()
-  }
-
-  getMetadata(name: string): any
-  {
-    return this.templates.get(name)?.metadata
-  }
-}
-
-/**
- * TTL-enabled cache
- */
-export class TemplateCache
-{
-  private cache: Map<string, { content: string; timestamp: number }> = new Map()
-  private readonly ttl: number
-
-  constructor(ttl: number = 3600000)
-  {
-    this.ttl = ttl // [ms] by default 1 hour
-  }
-
-  set(key: string, content: string): void
-  {
-    this.cache.set(key, { content, timestamp: Date.now() })
-  }
-
-  get(key: string): string | null
-  {
-    const entry = this.cache.get(key)
-
-    if (!entry) return null
-
-    // Checking the TTL
-    if (Date.now() - entry.timestamp > this.ttl) {
-      this.cache.delete(key)
-      return null
-    }
-
-    return entry.content
-  }
-
-  has(key: string): boolean
-  {
-    return this.get(key) !== null
-  }
-
-  clear(): void
-  {
-    this.cache.clear()
-  }
-
-  size(): number
-  {
-    return this.cache.size
-  }
-}
-
-/**
- * Main loader is the unified interface
- */
-export class TemplateLoader
-{
-  private cache: TemplateCache
-  private config: Required<LoaderConfig>
-  private metrics: LoaderMetrics
-  private retryQueue: Map<string, number> = new Map()
-  public registry: TemplateRegistry
-
-  constructor(registry: TemplateRegistry, config: LoaderConfig = {})
-  {
-    this.registry = registry ?? new TemplateRegistry()
-    this.cache = new TemplateCache(config.cacheTTL)
-    this.config = this.normalizeConfig(config)
-    this.metrics = {
-      totalLoads: 0,
-      totalHits: 0,
-      totalMisses: 0,
-      totalErrors: 0,
-      averageLoadTime: 0,
-      cacheHitRate: 0
-    }
-  }
-
-  private normalizeConfig(config: LoaderConfig): Required<LoaderConfig>
-  {
-    const env = config.environment === 'auto'
-      ? (typeof process !== 'undefined' && process.env.NODE_ENV === 'production' ? 'production' : 'development')
-      : (config.environment ?? 'development')
-
-    return {
-      environment: env,
-      cache: config.cache ?? true,
-      cacheTTL: config.cacheTTL ?? 3600000,
-      enableMetrics: config.enableMetrics ?? true,
-      onError: config.onError ?? (() => {}),
-      onWarn: config.onWarn ?? (() => {}),
-      fallbackTemplate: config.fallbackTemplate
-        ?? '<div class="template-error">Template load failed</div>'
-    }
-  }
-
-  /**
-   * Upload a template with retry and fallback support
-   */
-  async loadTemplate(name: string, maxRetries: number = 2): Promise<string>
-  {
-    const startTime = performance.now()
-    const retryCount = this.retryQueue.get(name) ?? 0
-
-    this.metrics.totalLoads++
-
-    // Checking the cache
-    if (this.config.cache) {
-      const cached = this.cache.get(name)
-
-      if (cached) {
-        this.metrics.totalHits++
-        this.updateCacheHitRate()
-        return cached
-      }
-    }
-
-    this.metrics.totalMisses++
-
-    // Getting the template configuration
-    const templateConfig = this.registry.get(name)
-
-    if (!templateConfig) {
-      const error = this.createError(
-        `Template "${name}" not found. Available: ${this.registry.list().join(', ')}`,
-        name,
-        retryCount
-      )
-
-      this.metrics.totalErrors++
-      this.config.onError(error)
-
-      return this.config.fallbackTemplate
-    }
-
-    try {
-      // Uploading the content
-      const content = typeof templateConfig.source === 'function'
-        ? await templateConfig.source()
-        : templateConfig.source
-
-      // Caching the result
-      if (this.config.cache) {
-        this.cache.set(name, content)
-      }
-
-      this.retryQueue.delete(name)
-      this.recordLoadTime(startTime)
-
-      return content
-    } catch (error) {
-      const err = error instanceof Error ? error : new Error(String(error))
-
-      // Retry logic
-      if (retryCount < maxRetries) {
-        this.retryQueue.set(name, retryCount + 1)
-        this.config.onWarn(`Retrying template "${name}" (attempt ${retryCount + 1}/${maxRetries})`)
-
-        // Waiting before retry (exponential backoff)
-        await new Promise(resolve => setTimeout(resolve, Math.pow(2, retryCount) * 100))
-
-        return this.loadTemplate(name, maxRetries)
-      }
-
-      // All retries are exhausted
-      const templateError = this.createError(
-        `Failed to load template "${name}": ${err.message}`,
-        name,
-        retryCount
-      )
-
-      this.metrics.totalErrors++
-      this.config.onError(templateError)
-      this.retryQueue.delete(name)
-
-      return this.config.fallbackTemplate
-    }
-  }
-
-  /**
-   * Upload multiple templates in parallel
-   */
-  async loadTemplates(names: string[]): Promise<Record<string, string>>
-  {
-    const results: Record<string, string> = {}
-
-    await Promise.all(
-      names.map(async (name) => {
-        results[name] = await this.loadTemplate(name)
-      })
-    )
-
-    return results
-  }
-
-  /**
-   * Get usage metrics
-   */
-  getMetrics(): LoaderMetrics
-  {
-    return { ...this.metrics }
-  }
-
-  /**
-   * Clear the cache
-   */
-  clearCache(): void
-  {
-    this.cache.clear()
-  }
-
-  /**
-   * Clear Metrics
-   */
-  resetMetrics(): void
-  {
-    this.metrics = {
-      totalLoads: 0,
-      totalHits: 0,
-      totalMisses: 0,
-      totalErrors: 0,
-      averageLoadTime: 0,
-      cacheHitRate: 0
-    }
-  }
-
-  /**
-   * Check the availability of the template
-   */
-  has(name: string): boolean
-  {
-    return this.registry.has(name)
-  }
-
-  /**
-   * Get a list of all templates
-   */
-  list(): string[]
-  {
-    return this.registry.list()
-  }
-
-  /**
-   * Get information about the template
-   */
-  info(name: string): TemplateConfig | undefined
-  {
-    return this.registry.get(name)
-  }
-
-  private createError(message: string, name: string, retryCount: number): TemplateLoadError
-  {
-    return Object.assign(new Error(message), {
-      name: 'TemplateLoadError',
-      templateName: name,
-      timestamp: new Date(),
-      retryCount
-    })
-  }
-
-  private recordLoadTime(startTime: number): void
-  {
-    if (this.config.enableMetrics) {
-      const duration = performance.now() - startTime
-
-      // Calculating the new average
-      const totalTime = this.metrics.averageLoadTime * (this.metrics.totalLoads - 1) + duration
-
-      this.metrics.averageLoadTime = totalTime / this.metrics.totalLoads
-    }
-  }
-
-  private updateCacheHitRate(): void
-  {
-    if (this.config.enableMetrics) {
-      this.metrics.cacheHitRate = this.metrics.totalHits / this.metrics.totalLoads
-    }
-  }
-}
+let globalTemplateLoader: TemplateLoader
 
 /**
  * Create a fully functional loader for the demo
@@ -463,4 +79,70 @@ export function createLibraryLoader(): TemplateLoader & { registry: TemplateRegi
       console.warn(`Template load failed: ${error.templateName}`)
     }
   })
+}
+
+/**
+ * System initialization (called in main.ts or app initialization)
+ */
+export async function initializeTemplateSystem(): Promise<TemplateLoader>
+{
+  if (globalTemplateLoader) return globalTemplateLoader
+
+  const isDevMode =
+    // @ts-ignore - Vite environment variable
+    (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.DEV) ||
+    (typeof process !== 'undefined' && process.env && process.env.NODE_ENV === 'development')
+
+  if (isDevMode) {
+    globalTemplateLoader = await createDemoLoader()
+  } else {
+    globalTemplateLoader = createLibraryLoader()
+
+    globalTemplateLoader.registry.register({
+      name: 'media',
+      source: async () => {
+        const res = await fetch('./templates/media.html')
+        return res.text()
+      },
+      metadata: {
+        version: '1.0',
+        description: 'Media card',
+        cached: true
+      }
+    })
+
+    globalTemplateLoader.registry.register({
+      name: 'userProfile',
+      source: '<div class="user-profile"><h2>Profile</h2></div>',
+      metadata: {
+        version: '1.0',
+        description: 'User profile card',
+        cached: true
+      }
+    })
+  }
+
+  return globalTemplateLoader
+}
+
+/**
+ * Get a global instance
+ */
+export function getTemplateLoader(): TemplateLoader
+{
+  if (!globalTemplateLoader) {
+    throw new Error('Template system not initialized. Call initializeTemplateSystem() first.')
+  }
+
+  return globalTemplateLoader
+}
+
+export {
+  LoaderConfig,
+  LoaderMetrics,
+  TemplateConfig,
+  TemplateSource,
+  TemplateCache,
+  TemplateLoader,
+  TemplateRegistry
 }

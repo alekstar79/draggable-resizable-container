@@ -19,6 +19,16 @@
   resolved "https://registry.yarnpkg.com/@alekstar79/reactivity/-/reactivity-1.0.1.tgz#50a1fb5ba9c9f9b9914433daf4039e85927e5649"
   integrity sha512-QCs/I/iKPb5T0MpTXmSOSrR4hVSgCKOz8sZOmFPmvm8QM8VJ4x7UHK2jhVtntUTn6WZfFs++iW2OoMHj8m7uNg==
 
+"@alekstar79/template-loader@^1.0.2":
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/@alekstar79/template-loader/-/template-loader-1.0.2.tgz#f37ad0a866acad8949acae9608203b4264a1e3f5"
+  integrity sha512-diAb4U+Q0nZN0fiY/WtSefctxs/GWWPbQnILD1O4iM8ha8k5Fd4JB2UGRA/focVVF7IUqF7hka7tNoppugqylg==
+
+"@alekstar79/utility@^1.0.2":
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/@alekstar79/utility/-/utility-1.0.2.tgz#2df8566a62bc3ec756a5060f0dd6c663ebabb4b7"
+  integrity sha512-KXwfL9P42Zm6GhUe30lpCaPzjYldPOoQNIusVTScLJFYqnbC4vVvY115lkg/ZRrx2DK4zKUAGu/r85qzI6RESA==
+
 "@asamuzakjp/css-color@^4.0.3":
   version "4.1.0"
   resolved "https://registry.yarnpkg.com/@asamuzakjp/css-color/-/css-color-4.1.0.tgz#4c8c6f48ed2e5c1ad9cc1aa23c80d665e56dd458"

@@ -5,7 +5,6 @@
  * Exports all public API for the container manager library
  */
 
-export { ContainerManager } from './core/ContainerManager'
 export type {
   ContainerConfig,
   ContainerManagerInterface,
@@ -14,39 +13,12 @@ export type {
   ContainerState,
   Boundaries,
   MovementMode,
-} from './core/types.ts'
+} from './core/types'
 
-// Export content creation utilities
-export {
-  type StateInterface,
-  ContainerInitializer,
-  TemplateLoader,
-  ContentCreator
-} from './utils'
+export type { StateInterface } from './utils'
+export type { TemplateConfig } from './utils/TemplateLoader'
 
-// Export utility functions
-export {
-  clamp,
-  clickOutside,
-  debounce,
-  deepMerge,
-  extendedArray,
-  extendedMap,
-  getViewportDimensions,
-  mapFromObject,
-  isInViewport
-} from './utils/helpers'
-
-export type { TemplateConfig } from './utils/TemplateLoader.ts'
-
-// Re-export from external dependencies
-export {
-  ref,
-  reactive,
-  computed,
-  effect,
-  watch,
-  batch,
-} from '@alekstar79/reactivity'
+export { ContainerInitializer, TemplateLoader, ContentCreator } from './utils'
+export { ContainerManager } from './core/ContainerManager'
 
 import './styles/base.css'

@@ -1,7 +1,7 @@
 // src/plugins/StatePersistencePlugin.ts
 
 import { batch, effect, reactive } from '@alekstar79/reactive-event-system'
-import { debounce } from '../utils'
+import { debounce } from '@alekstar79/utility'
 
 import {
   ContainerManagerInterface,

@@ -1,7 +1,7 @@
 // src/plugins/LoggingPlugin.ts
 
 import { ContainerManagerInterface, Plugin, ContainerEvent } from '../core/types'
-import { debounce } from '../utils'
+import { debounce } from '@alekstar79/utility'
 
 /**
  * Logging plugin for Container Manager
@@ -37,10 +37,10 @@ export class LoggingPlugin implements Plugin
   {
     if (!this.manager) return
 
-    this.logResize = debounce(this.logResize.bind(this))
-    this.logDrag = debounce(this.logDrag.bind(this))
-    this.logViewportResize = debounce(this.logViewportResize.bind(this))
-    this.logSnapStep = debounce(this.logSnapStep.bind(this))
+    this.logResize = debounce(this.logResize.bind(this), 250)
+    this.logDrag = debounce(this.logDrag.bind(this), 250)
+    this.logViewportResize = debounce(this.logViewportResize.bind(this), 250)
+    this.logSnapStep = debounce(this.logSnapStep.bind(this), 250)
 
     // Mode change events
     this.manager.on('modeChange', (event: ContainerEvent) => {

@@ -5,19 +5,19 @@
   "author": "Aleksey Tarasenko <alekstar79@yandex.ru>",
   "license": "MIT",
   "type": "module",
+  "types": "dist/index.d.ts",
   "main": "dist/index.esm.js",
   "module": "dist/index.esm.js",
-  "types": "dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "require": "./dist/index.umd.js",
-      "import": "./dist/index.esm.js",
-      "types": "./dist/index.d.ts"
+      "import": "./dist/index.esm.js"
     },
     "./plugins": {
+      "types": "./dist/plugins/index.d.ts",
       "require": "./dist/plugins/index.umd.js",
-      "import": "./dist/plugins/index.esm.js",
-      "types": "./dist/plugins/index.d.ts"
+      "import": "./dist/plugins/index.esm.js"
     },
     "./styles": {
       "import": "./dist/styles/base.css",
@@ -48,9 +48,7 @@
     "resizable",
     "container",
     "typescript",
-    "plugin-system",
-    "reactive",
-    "ui"
+    "plugin-system"
   ],
   "repository": {
     "type": "git",
@@ -77,7 +75,9 @@
     "vitest": "^4.0.13"
   },
   "dependencies": {
-    "@alekstar79/reactive-event-system": "^1.0.1"
+    "@alekstar79/reactive-event-system": "^1.0.1",
+    "@alekstar79/template-loader": "^1.0.2",
+    "@alekstar79/utility": "^1.0.2"
   },
   "publishConfig": {
     "access": "public"

@@ -33,19 +33,20 @@ export default defineConfig({
       name: 'ContainerManager',
       formats: ['es', 'umd'],
       fileName: (format, entryName) => {
-        console.log({  format, entryName })
         return `index.${format}.js`
       }
     },
     rollupOptions: {
       external: [
         '@alekstar79/reactive-event-system',
-        '@alekstar79/reactivity'
+        '@alekstar79/reactivity',
+        '@alekstar79/utility',
       ],
       output: {
         globals: {
           '@alekstar79/reactive-event-system': 'ReactiveEventSystem',
           '@alekstar79/reactivity': 'reactivity',
+          '@alekstar79/utility': 'utility',
         }
       }
     },

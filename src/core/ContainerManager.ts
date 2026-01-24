@@ -1,6 +1,9 @@
 // src/core/ContainerManager.ts
 
-import { type StateInterface, clamp, deepMerge, getState, getViewportDimensions } from '../utils'
+import type { StateInterface } from '../utils'
+import { getState, getViewportDimensions } from '../utils'
+import { clamp, deepMerge } from '@alekstar79/utility'
+
 import { computed, effect, reactive } from '@alekstar79/reactive-event-system'
 import ReactiveEventSystem from '@alekstar79/reactive-event-system'
 import {
@@ -1037,10 +1040,7 @@ export class ContainerManager implements ContainerManagerInterface
    */
   setBoundaries(boundaries: Partial<Boundaries>): void
   {
-    this.config.boundaries = {
-      ...this.config.boundaries,
-      ...boundaries
-    }
+    this.config.boundaries = { ...this.config.boundaries, ...boundaries }
   }
 
   /**
