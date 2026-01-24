@@ -24,10 +24,10 @@
   resolved "https://registry.yarnpkg.com/@alekstar79/template-loader/-/template-loader-1.0.2.tgz#f37ad0a866acad8949acae9608203b4264a1e3f5"
   integrity sha512-diAb4U+Q0nZN0fiY/WtSefctxs/GWWPbQnILD1O4iM8ha8k5Fd4JB2UGRA/focVVF7IUqF7hka7tNoppugqylg==
 
-"@alekstar79/utility@^1.0.2":
-  version "1.0.2"
-  resolved "https://registry.yarnpkg.com/@alekstar79/utility/-/utility-1.0.2.tgz#2df8566a62bc3ec756a5060f0dd6c663ebabb4b7"
-  integrity sha512-KXwfL9P42Zm6GhUe30lpCaPzjYldPOoQNIusVTScLJFYqnbC4vVvY115lkg/ZRrx2DK4zKUAGu/r85qzI6RESA==
+"@alekstar79/utility@^1.1.5":
+  version "1.1.5"
+  resolved "https://registry.yarnpkg.com/@alekstar79/utility/-/utility-1.1.5.tgz#91cafe7877b4c012352614bf8618f0eb3c677284"
+  integrity sha512-KsLG4MbOJ3ySGUKcCXq1uFZTx/IymXzDkOHJgC0Gc8blGoegygtM0E568aym53mNbazvjOfepQm7/Q5MTZN1dg==
 
 "@asamuzakjp/css-color@^4.0.3":
   version "4.1.0"

@@ -22,7 +22,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src')
+      '@': resolve(__dirname, 'src'),
     },
     extensions: ['.js', '.ts']
   },
@@ -31,6 +31,9 @@ export default defineConfig({
     target: 'esnext',
     minify: 'esbuild',
     sourcemap: true,
+    commonjsOptions: {
+      include: [/node_modules/]
+    },
     rollupOptions: {
       external: [],
       output: {
@@ -72,5 +75,8 @@ export default defineConfig({
   server: {
     open: true,
     port: 3000,
+    fs: {
+      allow: ['..']
+    }
   }
 })

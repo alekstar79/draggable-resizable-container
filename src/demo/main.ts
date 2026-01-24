@@ -1,9 +1,8 @@
 // src/demo/main.ts
 
 import { clickOutside, extendedMap } from '@alekstar79/utility'
-
 import { DemoContainerFactory } from './DemoContainerFactory'
-import { ContainerManager, ContainerInitializer } from '../index'
+import { ContainerManager, ContainerInitializer } from '../'
 
 import {
   EdgeDockingPlugin,

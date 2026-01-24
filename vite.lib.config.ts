@@ -25,27 +25,19 @@ export default defineConfig({
   build: {
     copyPublicDir: false,
     lib: {
-      // entry: {
-      //   'container-manager': resolve(__dirname, 'src/index.ts'),
-      //   'plugins': resolve(__dirname, 'src/plugins/index.ts'),
-      // },
       entry: resolve(__dirname, 'src/index.ts'),
       name: 'ContainerManager',
       formats: ['es', 'umd'],
-      fileName: (format, entryName) => {
-        return `index.${format}.js`
-      }
+      fileName: (format) => `index.${format}.js`
     },
     rollupOptions: {
       external: [
         '@alekstar79/reactive-event-system',
-        '@alekstar79/reactivity',
         '@alekstar79/utility',
       ],
       output: {
         globals: {
           '@alekstar79/reactive-event-system': 'ReactiveEventSystem',
-          '@alekstar79/reactivity': 'reactivity',
           '@alekstar79/utility': 'utility',
         }
       }

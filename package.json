@@ -77,7 +77,7 @@
   "dependencies": {
     "@alekstar79/reactive-event-system": "^1.0.1",
     "@alekstar79/template-loader": "^1.0.2",
-    "@alekstar79/utility": "^1.0.2"
+    "@alekstar79/utility": "^1.1.5"
   },
   "publishConfig": {
     "access": "public"
