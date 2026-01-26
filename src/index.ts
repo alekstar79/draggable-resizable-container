@@ -6,13 +6,16 @@
  */
 
 export type {
+  AutoAdjustConfig,
+  Boundaries,
   ContainerConfig,
   ContainerManagerInterface,
-  Plugin,
   ContainerEvent,
   ContainerState,
-  Boundaries,
-  MovementMode,
+  DirectionMode,
+  Plugin,
+  ResizeConfig,
+  MovementMode
 } from './core/types'
 
 export type { StateInterface } from './utils'
@@ -25,6 +28,8 @@ export {
   ContentCreator,
   TemplateLoader,
   NotificationSystem,
+  StatsManager,
+  getState,
   getTemplateLoader,
   initializeTemplateSystem
 } from './utils'
