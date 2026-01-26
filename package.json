@@ -1,23 +1,18 @@
 {
   "name": "@alekstar79/draggable-resizable-container",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "A modern TypeScript library for managing draggable and resizable containers",
   "author": "Aleksey Tarasenko <alekstar79@yandex.ru>",
   "license": "MIT",
   "type": "module",
   "types": "dist/index.d.ts",
   "main": "dist/index.esm.js",
-  "module": "dist/index.esm.js",
+  "module": "dist/index.es.js",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "require": "./dist/index.umd.js",
-      "import": "./dist/index.esm.js"
-    },
-    "./plugins": {
-      "types": "./dist/plugins/index.d.ts",
-      "require": "./dist/plugins/index.umd.js",
-      "import": "./dist/plugins/index.esm.js"
+      "import": "./dist/index.es.js"
     },
     "./styles": {
       "import": "./dist/styles/base.css",
