@@ -1,7 +1,7 @@
 # Draggable and Resizable Container
 
 [![npm version](https://img.shields.io/npm/v/draggable-resizable-container.svg)](https://www.npmjs.com/package/@alekstar79/draggable-resizable-container)
-[![Coverage](https://img.shields.io/badge/coverage-90%25-brightgreen.svg)](https://github.com/alekstar79/utils/actions)
+[![Coverage](https://img.shields.io/badge/coverage-80%25-brightgreen.svg)](https://github.com/alekstar79/utils/actions)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=flat-square)](https://www.typescriptlang.org)
 [![Node](https://img.shields.io/badge/Node-18%2B-green?style=flat-square)](https://nodejs.org)
 [![Browser](https://img.shields.io/badge/Browser-ES2018-green)]()

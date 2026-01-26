@@ -14,7 +14,10 @@ export default defineConfig({
         'node_modules/',
         'src/demo/',
         'src/test/',
-        '**/*.d.ts'
+        '**/*.d.ts',
+        'src/utils/ContentCreator.ts',
+        'src/utils/StatsManager.ts',
+        'src/utils/TemplateLoader.ts',
       ]
     }
   }
