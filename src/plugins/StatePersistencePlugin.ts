@@ -228,7 +228,7 @@ export class StatePersistencePlugin implements Plugin
   /**
    * Register a container as a demo container
    */
-  private static registerDemoContainer(containerId: string): void
+  static registerDemoContainer(containerId: string): void
   {
     try {
       // Update reactive state
