@@ -30,7 +30,7 @@ export interface SavedContainerState {
   parentElementId?: string
   closedTimestamp?: number
   resize?: ResizeConfig
-  isDemoContainer?: boolean
+  storable?: boolean
   [p: string]: any
 }
 
@@ -43,7 +43,7 @@ interface PersistencePluginState {
   pendingChanges: boolean
   containerStates: Record<string, SavedContainerState>
   closedQueue: string[]
-  demoContainers: string[]
+  storableContainers: string[]
 }
 
 /**
@@ -59,7 +59,7 @@ export class StatePersistencePlugin implements Plugin
 
   private static readonly STORAGE_KEY = 'containerManagerState'
   private static readonly CLOSED_QUEUE_KEY = 'containerManagerClosedQueue'
-  private static readonly DEMO_CONTAINERS_KEY = 'containerManagerDemoContainers'
+  private static readonly STORABLE_CONTAINERS_KEY = 'containerManagerStorableContainers'
 
   // Статическое реактивное состояние для всех плагинов
   private static reactiveState = reactive<PersistencePluginState>({
@@ -68,7 +68,7 @@ export class StatePersistencePlugin implements Plugin
     pendingChanges: false,
     containerStates: {},
     closedQueue: [],
-    demoContainers: []
+    storableContainers: []
   })
 
   // Вычисляемое свойство для доступа к состояниям
@@ -80,14 +80,14 @@ export class StatePersistencePlugin implements Plugin
     return StatePersistencePlugin.reactiveState.closedQueue
   }
 
-  private static get demoContainers() {
-    return StatePersistencePlugin.reactiveState.demoContainers
+  private static get storableContainers() {
+    return StatePersistencePlugin.reactiveState.storableContainers
   }
 
   private static isGlobalEventsInitialized = false
   private manager?: ContainerManagerInterface
   private containerId?: string
-  private isDemoContainer: boolean = false
+  private storable: boolean = true
 
   // Эффект для автоматического сохранения при изменении состояния
   private autoSaveEffect?: () => void
@@ -95,7 +95,7 @@ export class StatePersistencePlugin implements Plugin
   static containers: {
     manager: ContainerManagerInterface,
     containerId: string,
-    isDemo?: boolean
+    storable?: boolean
   }[] = []
 
   /**
@@ -103,11 +103,11 @@ export class StatePersistencePlugin implements Plugin
    */
   install(
     manager: ContainerManagerInterface,
-    options?: { containerId: string; isDemo?: boolean }
+    options?: { containerId: string; storable?: boolean }
   ): void {
     this.manager = manager
     this.containerId = options?.containerId
-    this.isDemoContainer = options?.isDemo || false
+    this.storable = options?.storable ?? true
 
     if (!this.containerId) {
       console.warn('[StatePersistencePlugin] containerId is required for state persistence')
@@ -118,12 +118,12 @@ export class StatePersistencePlugin implements Plugin
     StatePersistencePlugin.containers.push({
       manager,
       containerId: this.containerId,
-      isDemo: this.isDemoContainer
+      storable: this.storable
     })
 
     // Register demo container if it's a demo
-    if (this.isDemoContainer) {
-      StatePersistencePlugin.registerDemoContainer(this.containerId)
+    if (this.storable) {
+      StatePersistencePlugin.registerContainer(this.containerId)
     }
 
     // Initialize global events only once
@@ -133,7 +133,7 @@ export class StatePersistencePlugin implements Plugin
     }
 
     // Set up auto-save effect for demo containers
-    if (this.isDemoContainer) {
+    if (this.storable) {
       this.setupAutoSaveEffect()
     }
 
@@ -149,7 +149,7 @@ export class StatePersistencePlugin implements Plugin
 
     // Create debounced auto-save effect
     const debouncedSave = debounce(() => {
-      if (this.isDemoContainer) {
+      if (this.storable) {
         this.saveState()
       }
     }, 300)
@@ -177,28 +177,28 @@ export class StatePersistencePlugin implements Plugin
     if (!this.manager) return
 
     // Only bind critical events that aren't covered by reactive effects
-    this.manager.on('dragStart', (/* event: any */) => {
+    this.manager.on('dragStart', () => {
       // Drag start might need immediate save for some cases
     })
 
-    this.manager.on('dragEnd', (/* event: any */) => {
+    this.manager.on('dragEnd', () => {
       // Force save on drag end for immediate persistence
-      if (this.isDemoContainer) this.saveState()
+      if (this.storable) this.saveState()
     })
 
-    this.manager.on('resizeEnd', (/* event: any */) => {
+    this.manager.on('resizeEnd', () => {
       // Force save on resize end for immediate persistence
-      if (this.isDemoContainer) this.saveState()
+      if (this.storable) this.saveState()
     })
 
     // Listen for maximize/restore events
-    this.manager.onPluginEvent('maximizeChanged', (/* data: { isMaximized: boolean } */) => {
-      if (this.isDemoContainer) this.saveState()
+    this.manager.onPluginEvent('maximizeChanged', () => {
+      if (this.storable) this.saveState()
     })
 
     // Listen for direction changes
-    this.manager.onPluginEvent('directionChanged', (/* data: { direction: string } */) => {
-      if (this.isDemoContainer) this.saveState()
+    this.manager.onPluginEvent('directionChanged', () => {
+      if (this.storable) this.saveState()
     })
   }
 
@@ -228,44 +228,44 @@ export class StatePersistencePlugin implements Plugin
   /**
    * Register a container as a demo container
    */
-  static registerDemoContainer(containerId: string): void
+  static registerContainer(containerId: string): void
   {
     try {
       // Update reactive state
-      if (!StatePersistencePlugin.demoContainers.includes(containerId)) {
-        StatePersistencePlugin.demoContainers.push(containerId)
-        StatePersistencePlugin.saveDemoContainersToStorage()
+      if (!StatePersistencePlugin.storableContainers.includes(containerId)) {
+        StatePersistencePlugin.storableContainers.push(containerId)
+        StatePersistencePlugin.saveContainersToStorage()
       }
     } catch (error) {
-      console.error('[StatePersistencePlugin] Failed to register demo container:', error)
+      console.error('[StatePersistencePlugin] Failed to register container:', error)
     }
   }
 
   /**
    * Save demo containers to localStorage
    */
-  private static saveDemoContainersToStorage(): void
+  private static saveContainersToStorage(): void
   {
     try {
       localStorage.setItem(
-        StatePersistencePlugin.DEMO_CONTAINERS_KEY,
-        JSON.stringify(StatePersistencePlugin.demoContainers)
+        StatePersistencePlugin.STORABLE_CONTAINERS_KEY,
+        JSON.stringify(StatePersistencePlugin.storableContainers)
       )
     } catch (error) {
-      console.error('[StatePersistencePlugin] Failed to save demo containers:', error)
+      console.error('[StatePersistencePlugin] Failed to save containers:', error)
     }
   }
 
   /**
    * Get list of all demo containers
    */
-  private static getDemoContainers(): string[]
+  private static getContainers(): string[]
   {
     try {
-      const stored = localStorage.getItem(StatePersistencePlugin.DEMO_CONTAINERS_KEY)
+      const stored = localStorage.getItem(StatePersistencePlugin.STORABLE_CONTAINERS_KEY)
       return stored ? JSON.parse(stored) : []
     } catch (error) {
-      console.error('[StatePersistencePlugin] Failed to parse demo containers:', error)
+      console.error('[StatePersistencePlugin] Failed to parse containers:', error)
       return []
     }
   }
@@ -273,10 +273,10 @@ export class StatePersistencePlugin implements Plugin
   /**
    * Check if a container is a demo container
    */
-  static isDemoContainer(containerId: string): boolean
+  static isStorableContainer(containerId: string): boolean
   {
-    const demoContainers = StatePersistencePlugin.getDemoContainers()
-    return demoContainers.includes(containerId)
+    const containers = StatePersistencePlugin.getContainers()
+    return containers.includes(containerId)
   }
 
   /**
@@ -299,8 +299,8 @@ export class StatePersistencePlugin implements Plugin
   static addToClosedQueue(containerId: string): void
   {
     // Only add demo containers to the closed queue
-    if (!StatePersistencePlugin.isDemoContainer(containerId)) {
-      console.log(`[StatePersistencePlugin] Skipping closed queue for non-demo container: ${containerId}`)
+    if (!StatePersistencePlugin.isStorableContainer(containerId)) {
+      console.log(`[StatePersistencePlugin] Skipping closed queue for non-storable container: ${containerId}`)
       return
     }
 
@@ -356,7 +356,7 @@ export class StatePersistencePlugin implements Plugin
 
   private saveState(): void
   {
-    if (!this.manager || !this.containerId || !this.isDemoContainer) return
+    if (!this.manager || !this.containerId || !this.storable) return
 
     // Use batch updates for multiple state changes
     batch(() => {
@@ -395,7 +395,7 @@ export class StatePersistencePlugin implements Plugin
         parentElementId,
         closedTimestamp: 0,
         resize: resizeConfig,
-        isDemoContainer: true
+        storable: true
       }
 
       // Update reactive state
@@ -416,25 +416,24 @@ export class StatePersistencePlugin implements Plugin
     })
   }
 
-
   /**
    * Save container state with current manager state before closing
    */
   static saveContainerStateBeforeClose(manager: ContainerManagerInterface, containerId: string): void
   {
-    const state = manager.getState()
-    const mode = manager.getMode()
+    // Check if this is a storable container
+    const isStorableContainer = StatePersistencePlugin.isStorableContainer(containerId)
 
-    // Check if this is a demo container
-    const isDemoContainer = StatePersistencePlugin.isDemoContainer(containerId)
-
-    // Only save state for demo containers
-    if (!isDemoContainer) {
+    // Only save state for storable containers
+    if (!isStorableContainer) {
       StatePersistencePlugin.containers = StatePersistencePlugin.containers.filter(
         c => c.containerId !== containerId
       )
       return
     }
+
+    const state = manager.getState()
+    const mode = manager.getMode()
 
     // Get additional container data from the container element
     const container = manager.getContainer()
@@ -472,7 +471,7 @@ export class StatePersistencePlugin implements Plugin
       parentElementId,
       closedTimestamp: Date.now(),
       resize: resizeConfig,
-      isDemoContainer: true
+      storable: true
     }
 
     // Get ALL current states from localStorage
@@ -513,7 +512,7 @@ export class StatePersistencePlugin implements Plugin
 
       // Update only the open demo containers
       StatePersistencePlugin.containers
-        .filter(({ isDemo }) => isDemo)
+        .filter((options) => !('storable' in options && options.storable === false))
         .forEach(({ manager, containerId }) => {
           const state = manager.getState()
           const mode = manager.getMode()
@@ -545,7 +544,7 @@ export class StatePersistencePlugin implements Plugin
             parentElementId,
             closedTimestamp: 0,
             resize: resizeConfig,
-            isDemoContainer: true
+            storable: true
           }
         })
 
@@ -669,7 +668,7 @@ export class StatePersistencePlugin implements Plugin
           isMaximized: false,
           containerType: 'unknown',
           isClosed: false,
-          isDemoContainer: StatePersistencePlugin.isDemoContainer(containerId),
+          storable: StatePersistencePlugin.isStorableContainer(containerId),
           ...updates
         }
 
@@ -696,7 +695,7 @@ export class StatePersistencePlugin implements Plugin
     batch(() => {
       StatePersistencePlugin.reactiveState.containerStates = {}
       StatePersistencePlugin.closedQueue.length = 0
-      StatePersistencePlugin.demoContainers.length = 0
+      StatePersistencePlugin.storableContainers.length = 0
       StatePersistencePlugin.reactiveState.isSaving = false
       StatePersistencePlugin.reactiveState.lastSaved = null
       StatePersistencePlugin.reactiveState.pendingChanges = false
@@ -704,7 +703,7 @@ export class StatePersistencePlugin implements Plugin
 
     localStorage.removeItem(StatePersistencePlugin.STORAGE_KEY)
     localStorage.removeItem(StatePersistencePlugin.CLOSED_QUEUE_KEY)
-    localStorage.removeItem(StatePersistencePlugin.DEMO_CONTAINERS_KEY)
+    localStorage.removeItem(StatePersistencePlugin.STORABLE_CONTAINERS_KEY)
     StatePersistencePlugin.containers = []
   }
 
@@ -717,18 +716,18 @@ export class StatePersistencePlugin implements Plugin
       // Load initial state from localStorage
       const storedStates = StatePersistencePlugin.getAllStates()
       const closedQueue = StatePersistencePlugin.getClosedQueue()
-      const demoContainers = StatePersistencePlugin.getDemoContainers()
+      const containers = StatePersistencePlugin.getContainers()
 
       // Update reactive state
       batch(() => {
         StatePersistencePlugin.reactiveState.containerStates = storedStates
 
-        // Update closedQueue and demoContainers
+        // Update closedQueue and storableContainers
         StatePersistencePlugin.closedQueue.length = 0
         StatePersistencePlugin.closedQueue.push(...closedQueue)
 
-        StatePersistencePlugin.demoContainers.length = 0
-        StatePersistencePlugin.demoContainers.push(...demoContainers)
+        StatePersistencePlugin.storableContainers.length = 0
+        StatePersistencePlugin.storableContainers.push(...containers)
       })
     } catch (error) {
       console.error('[StatePersistencePlugin] Failed to initialize reactive state:', error)
@@ -747,7 +746,7 @@ export class StatePersistencePlugin implements Plugin
   } {
     return {
       totalContainers: Object.keys(StatePersistencePlugin.containerStates).length,
-      demoContainers: StatePersistencePlugin.demoContainers.length,
+      demoContainers: StatePersistencePlugin.storableContainers.length,
       closedContainers: StatePersistencePlugin.closedQueue.length,
       lastSaved: StatePersistencePlugin.reactiveState.lastSaved,
       isSaving: StatePersistencePlugin.reactiveState.isSaving
@@ -770,7 +769,7 @@ export class StatePersistencePlugin implements Plugin
 
         for (const [key, state] of Object.entries(states)) {
           console.log(`[StatePersistencePlugin] State ${key}:`, {
-            isDemoContainer: (state as any).isDemoContainer,
+            storable: (state as any).storable,
             isClosed: (state as any).isClosed,
             title: (state as any).title
           })
@@ -780,8 +779,8 @@ export class StatePersistencePlugin implements Plugin
       const closedQueue = localStorage.getItem(StatePersistencePlugin.CLOSED_QUEUE_KEY)
       console.log(`[StatePersistencePlugin] Closed queue:`, closedQueue ? JSON.parse(closedQueue) : [])
 
-      const demoContainers = localStorage.getItem(StatePersistencePlugin.DEMO_CONTAINERS_KEY)
-      console.log(`[StatePersistencePlugin] Demo containers:`, demoContainers ? JSON.parse(demoContainers) : [])
+      const storableContainers = localStorage.getItem(StatePersistencePlugin.STORABLE_CONTAINERS_KEY)
+      console.log(`[StatePersistencePlugin] Storable containers:`, storableContainers ? JSON.parse(storableContainers) : [])
 
     } catch (error) {
       console.error(`[StatePersistencePlugin] Debug error:`, error)

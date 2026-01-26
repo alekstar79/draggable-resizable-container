@@ -39,7 +39,7 @@ interface ContainerCreationParams {
   containerId?: string;
   parentElement?: HTMLElement;
   restoreState?: boolean;
-  isDemoContainer?: boolean;
+  storable?: boolean;
   mode?: MovementMode;
 }
 
@@ -50,7 +50,7 @@ export interface DemoContainer {
   _uid: string;
   hasSnapping: boolean;
   containerId: string;
-  isDemoContainer: boolean;
+  storable: boolean;
   maximizeState?: {
     isMaximized: boolean;
     originalState: ContainerState;
@@ -86,7 +86,7 @@ export class ContainerOrchestrator
 
   public async createContainer(params: ContainerCreationParams): Promise<HTMLElement>
   {
-    const containerId = params.containerId!;
+    const containerId = params.containerId!
     const container = ContainerInitializer.createContainerElement(
       params.width,
       params.height,
@@ -98,9 +98,9 @@ export class ContainerOrchestrator
     container.className = 'container advanced-container new'
 
     if (params.parentElement) {
-      params.parentElement.appendChild(container);
+      params.parentElement.appendChild(container)
     } else {
-      document.body.appendChild(container);
+      document.body.appendChild(container)
     }
 
     const {
@@ -117,15 +117,15 @@ export class ContainerOrchestrator
     await this.contentCreator.createContent(params.content, container)
     this.state.push(containerId)
 
+    container.dataset.containerId = containerId
     container.dataset.containerType = params.type
     container.dataset.title = params.title || ''
     container.dataset.color = params.color || ''
     container.dataset.useSnapping = String(params.useSnapping || false)
     container.dataset.maximized = 'false'
-    container.dataset.containerId = containerId
 
+    const storable = params.storable || this.demoFactory.isDemoContainer(containerId)
     const shouldConstrainToViewport = params.constrainToViewport ?? !params.constrainToParent
-    const isDemoContainer = params.isDemoContainer || this.demoFactory.isDemoContainer(containerId)
     const initialMode = params.mode || (this.isGlobalPinned() ? 'pinned' : 'smooth')
     const initialDirection = params.draggingDirection || 'all'
 
@@ -149,7 +149,7 @@ export class ContainerOrchestrator
 
     manager.use(new StatePersistencePlugin(), {
       containerId,
-      isDemo: isDemoContainer
+      storable
     })
 
     manager.use(new EdgeDockingPlugin(), {
@@ -159,7 +159,10 @@ export class ContainerOrchestrator
     })
 
     if (params.useSnapping) {
-      manager.use(new SnappingPlugin(), { snapStep: 30, enabled: true })
+      manager.use(new SnappingPlugin(), {
+        snapStep: 30,
+        enabled: true
+      })
     }
     if (params.constrainToParent) {
       manager.recalculateForParent()
@@ -171,7 +174,7 @@ export class ContainerOrchestrator
       element: container,
       hasSnapping: params.useSnapping || false,
       type: params.type,
-      isDemoContainer,
+      storable,
       manager
     }
 
@@ -309,7 +312,7 @@ export class ContainerOrchestrator
 
       const [nextDirection] = this.dIcons.nextEntries(manager.getDirection())
       manager.setDirection!(nextDirection)
-      if (this.containers.find(c => c.containerId === containerId)?.isDemoContainer) {
+      if (this.containers.find(c => c.containerId === containerId)?.storable) {
         StatePersistencePlugin.updateContainerState(containerId, { draggingDirection: nextDirection })
       }
 
@@ -343,9 +346,9 @@ export class ContainerOrchestrator
     const containerIndex = this.containers.findIndex(c => c.manager === manager)
     if (containerIndex === -1) return
 
-    const { containerId, isDemoContainer } = this.containers[containerIndex]
+    const { containerId, storable } = this.containers[containerIndex]
 
-    if (isDemoContainer) {
+    if (storable) {
       StatePersistencePlugin.saveContainerStateBeforeClose(manager, containerId)
     }
 
@@ -355,7 +358,7 @@ export class ContainerOrchestrator
       this.removeMaximizeResizeHandler(container)
       container.parentNode?.removeChild(container)
       this.containers.splice(containerIndex, 1)
-      this.onContainerClosed(containerId, isDemoContainer)
+      this.onContainerClosed(containerId, storable)
       this.notificationSystem.show('Container closed', 'info')
     }, 250)
   }
@@ -521,10 +524,10 @@ export class ContainerOrchestrator
 
   public setAllContainersDirectionMode(direction: DirectionMode): void
   {
-    this.containers.forEach(({ manager, element, containerId, isDemoContainer }) => {
+    this.containers.forEach(({ manager, element, containerId, storable }) => {
       manager.setDirection(direction)
 
-      if (isDemoContainer) {
+      if (storable) {
         StatePersistencePlugin.updateContainerState(containerId, {
           draggingDirection: direction
         })

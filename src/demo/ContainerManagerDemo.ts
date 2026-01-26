@@ -168,7 +168,7 @@ export class ContainerManagerDemo
       constrainToParent: !!savedState.parentElementId,
       restoreState: true,
       resize: savedState.resize,
-      isDemoContainer: this.demoFactory.isDemoContainer(containerId),
+      storable: this.demoFactory.isDemoContainer(containerId),
       mode: savedState.mode
     })
 
@@ -225,12 +225,7 @@ export class ContainerManagerDemo
     if (!config) return
 
     const content = await this.demoFactory.createDemoContent(params.containerId, config)
-    await this.containerOrchestrator.createContainer({
-      ...params,
-      content,
-      ...config,
-      isDemoContainer: true
-    })
+    await this.containerOrchestrator.createContainer({ ...params, content, ...config, storable: true })
   }
 
   private async createTemplateContainer(params: any): Promise<void>
@@ -239,12 +234,7 @@ export class ContainerManagerDemo
     if (!config) return
 
     const content = await this.demoFactory.createDemoContent(params.containerId, config)
-    const container = await this.containerOrchestrator.createContainer({
-      ...params,
-      content,
-      ...config,
-      isDemoContainer: true
-    })
+    const container = await this.containerOrchestrator.createContainer({ ...params, content, ...config, storable: true })
 
     if (config.template) {
       this.demoFactory.addTemplateInfo(container, config.template, config.useSnapping || false)
@@ -257,12 +247,7 @@ export class ContainerManagerDemo
     if (!config) return
 
     const content = await this.demoFactory.createDemoContent(params.containerId, config)
-    await this.containerOrchestrator.createContainer({
-      ...params,
-      content,
-      ...config,
-      isDemoContainer: true
-    })
+    await this.containerOrchestrator.createContainer({ ...params, content, ...config, storable: true })
   }
 
   private async createSnappingContainer(params: any): Promise<void>
@@ -271,12 +256,7 @@ export class ContainerManagerDemo
     if (!config) return
 
     const content = await this.demoFactory.createDemoContent(params.containerId, config)
-    await this.containerOrchestrator.createContainer({
-      ...params,
-      content,
-      ...config,
-      isDemoContainer: true
-    })
+    await this.containerOrchestrator.createContainer({ ...params, content, ...config, storable: true })
   }
 
   private async createUserStringContainer(): Promise<void>
@@ -293,7 +273,7 @@ export class ContainerManagerDemo
       containerId: id,
       content: `<h4>User String</h4><p>A user-created container.</p>`,
       type: 'string',
-      isDemoContainer: false
+      storable: false
     })
   }
 
@@ -312,7 +292,7 @@ export class ContainerManagerDemo
       containerId: id,
       content: { template: templateName },
       type: 'template',
-      isDemoContainer: false
+      storable: false
     })
   }
 
@@ -333,7 +313,7 @@ export class ContainerManagerDemo
       containerId: id,
       content: contentElement,
       type: 'element',
-      isDemoContainer: false
+      storable: false
     })
   }
 
@@ -351,7 +331,7 @@ export class ContainerManagerDemo
       containerId: id,
       content: `<h4>User Snapping</h4><p>This container has snapping enabled.</p>`,
       type: 'string',
-      isDemoContainer: false
+      storable: false
     })
   }
 

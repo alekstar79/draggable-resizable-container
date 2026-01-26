@@ -122,8 +122,8 @@ describe('StatePersistencePlugin', () => {
     } as unknown as ContainerManagerInterface
 
     // Register as demo containers first
-    StatePersistencePlugin.registerDemoContainer('closed-1')
-    StatePersistencePlugin.registerDemoContainer('closed-2')
+    StatePersistencePlugin.registerContainer('closed-1')
+    StatePersistencePlugin.registerContainer('closed-2')
 
     StatePersistencePlugin.saveContainerStateBeforeClose(mockManager, 'closed-1')
     StatePersistencePlugin.saveContainerStateBeforeClose(mockManager, 'closed-2')
