@@ -18,7 +18,22 @@ export type {
 export type { StateInterface } from './utils'
 export type { TemplateConfig } from './utils/TemplateLoader'
 
-export { ContainerInitializer, TemplateLoader, ContentCreator } from './utils'
 export { ContainerManager } from './core/ContainerManager'
+
+export {
+  ContainerInitializer,
+  ContentCreator,
+  TemplateLoader,
+  NotificationSystem,
+  getTemplateLoader,
+  initializeTemplateSystem
+} from './utils'
+
+export {
+  LoggingPlugin,
+  EdgeDockingPlugin,
+  SnappingPlugin,
+  StatePersistencePlugin
+} from './plugins'
 
 import './styles/base.css'
