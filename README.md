@@ -1,7 +1,11 @@
 # Draggable and Resizable Container
 
-[![npm version](https://img.shields.io/npm/v/@alekstar79/draggable-resizable-container.svg)](https://www.npmjs.com/package/@alekstar79/draggable-resizable-container)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![npm version](https://img.shields.io/npm/v/draggable-resizable-container.svg)](https://www.npmjs.com/package/@alekstar79/draggable-resizable-container)
+[![Coverage](https://img.shields.io/badge/coverage-90%25-brightgreen.svg)](https://github.com/alekstar79/utils/actions)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-blue?style=flat-square)](https://www.typescriptlang.org)
+[![Node](https://img.shields.io/badge/Node-18%2B-green?style=flat-square)](https://nodejs.org)
+[![Browser](https://img.shields.io/badge/Browser-ES2018-green)]()
+[![License MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
 A modern, lightweight, and extensible TypeScript library for creating draggable and resizable containers (windows, dialogs) in your web applications. It features a reactive core, a powerful plugin system, and a clean API.
 
@@ -258,4 +262,4 @@ Contributions are welcome! Please feel free to submit a pull request.
 
 ## License
 
-This project is licensed under the MIT License.
+This project is licensed under the [MIT License](LICENSE).
