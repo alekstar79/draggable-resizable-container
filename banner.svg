@@ -1,0 +1,104 @@
+<svg width="1920" height="1080" viewBox="0 0 1920 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background - Modern, subtle gradient or geometric pattern -->
+  <rect width="1920" height="1080" fill="#1a1a2e"/> <!-- Dark blue-purple background -->
+  <defs>
+    <linearGradient id="gradientBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3a0050;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#gradientBg)"/>
+
+  <!-- Subtle grid/code pattern for modern tech feel -->
+  <g opacity="0.1">
+    <line x1="0" y1="100" x2="1920" y2="100" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="200" x2="1920" y2="200" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="300" x2="1920" y2="300" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="400" x2="1920" y2="400" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="500" x2="1920" y2="500" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="600" x2="1920" y2="600" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="700" x2="1920" y2="700" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="800" x2="1920" y2="800" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="900" x2="1920" y2="900" stroke="#ffffff" stroke-width="1"/>
+    <line x1="0" y1="1000" x2="1920" y2="1000" stroke="#ffffff" stroke-width="1"/>
+
+    <line x1="100" y1="0" x2="100" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="200" y1="0" x2="200" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="300" y1="0" x2="300" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="400" y1="0" x2="400" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="500" y1="0" x2="500" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="600" y1="0" x2="600" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="700" y1="0" x2="700" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="800" y1="0" x2="800" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="900" y1="0" x2="900" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1000" y1="0" x2="1000" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1100" y1="0" x2="1100" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1200" y1="0" x2="1200" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1300" y1="0" x2="1300" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1400" y1="0" x2="1400" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1500" y1="0" x2="1500" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1600" y1="0" x2="1600" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1700" y1="0" x2="1700" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1800" y1="0" x2="1800" y2="1080" stroke="#ffffff" stroke-width="1"/>
+    <line x1="1900" y1="0" x2="1900" y2="1080" stroke="#ffffff" stroke-width="1"/>
+  </g>
+
+
+  <!-- Main Title -->
+  <text x="960" y="200" font-family="Arial, sans-serif" font-size="80" fill="#e0e0e0" text-anchor="middle" font-weight="bold">Draggable and Resizable Container</text>
+
+  <!-- Tagline -->
+  <text x="960" y="280" font-family="Arial, sans-serif" font-size="40" fill="#8888ff" text-anchor="middle">Modern TypeScript Library for Interactive UI</text>
+
+  <!-- Central Container Representation -->
+  <rect x="710" y="400" width="500" height="350" rx="20" fill="#333355" stroke="#6666aa" stroke-width="5" opacity="0.9"/>
+  <text x="960" y="570" font-family="Arial, sans-serif" font-size="35" fill="#e0e0e0" text-anchor="middle">Your Interactive UI Element</text>
+
+  <!-- Draggable/Resizable Indicators -->
+  <!-- Dragging arrows (stylized) -->
+  <path d="M960 350 L940 370 M960 350 L980 370 M960 350 L960 380" stroke="#00ffcc" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M960 800 L940 780 M960 800 L980 780 M960 800 L960 770" stroke="#00ffcc" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M660 570 L680 550 M660 570 L680 590 M660 570 L690 570" stroke="#00ffcc" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M1260 570 L1240 550 M1260 570 L1240 590 M1260 570 L1230 570" stroke="#00ffcc" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+  <!-- Resizing corners (stylized) -->
+  <circle cx="1210" cy="750" r="20" fill="#ffcc00" opacity="0.8"/>
+  <path d="M1210 750 L1230 770 M1210 750 L1190 770 M1210 750 L1210 780" stroke="#ffcc00" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+
+  <!-- Plugin System Representation (Modular blocks) -->
+  <g transform="translate(1400, 400)">
+    <rect x="-50" y="-30" width="100" height="60" rx="10" fill="#553388" stroke="#8866bb" stroke-width="3"/>
+    <text x="0" y="5" font-family="Arial, sans-serif" font-size="20" fill="#e0e0e0" text-anchor="middle">Snapping</text>
+  </g>
+  <g transform="translate(520, 400)">
+    <rect x="-50" y="-30" width="100" height="60" rx="10" fill="#553388" stroke="#8866bb" stroke-width="3"/>
+    <text x="0" y="5" font-family="Arial, sans-serif" font-size="20" fill="#e0e0e0" text-anchor="middle">Docking</text>
+  </g>
+  <g transform="translate(960, 850)">
+    <rect x="-50" y="-30" width="100" height="60" rx="10" fill="#553388" stroke="#8866bb" stroke-width="3"/>
+    <text x="0" y="5" font-family="Arial, sans-serif" font-size="20" fill="#e0e0e0" text-anchor="middle">Persistence</text>
+  </g>
+
+  <!-- Connections between plugins and core -->
+  <line x1="1160" y1="550" x2="1350" y2="400" stroke="#8866bb" stroke-width="2" opacity="0.7"/>
+  <line x1="760" y1="550" x2="570" y2="400" stroke="#8866bb" stroke-width="2" opacity="0.7"/>
+  <line x1="960" y1="750" x2="960" y2="820" stroke="#8866bb" stroke-width="2" opacity="0.7"/>
+
+
+  <!-- Reactive Core Indicator (Subtle pulse/flow) -->
+  <circle cx="960" cy="570" r="150" stroke="#ff00ff" stroke-width="3" fill="none" opacity="0.3">
+    <animate attributeName="r" from="150" to="180" dur="2s" begin="0s" repeatCount="indefinite" />
+    <animate attributeName="opacity" from="0.3" to="0" dur="2s" begin="0s" repeatCount="indefinite" />
+  </circle>
+
+  <!-- TypeScript Logo/Icon -->
+  <rect x="1750" y="950" width="100" height="100" fill="#007acc" rx="10"/>
+  <text x="1800" y="1015" font-family="Arial, sans-serif" font-size="60" fill="#ffffff" text-anchor="middle" font-weight="bold">TS</text>
+
+  <!-- Key Features/Keywords (Left bottom) -->
+  <text x="100" y="900" font-family="Arial, sans-serif" font-size="30" fill="#e0e0e0">• Extensible Plugin System</text>
+  <text x="100" y="940" font-family="Arial, sans-serif" font-size="30" fill="#e0e0e0">• Reactive Core</text>
+  <text x="100" y="980" font-family="Arial, sans-serif" font-size="30" fill="#e0e0e0">• Rich Event System</text>
+
+</svg>

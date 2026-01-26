@@ -1,99 +1,231 @@
-# Draggable Resizable Container
+# Draggable and Resizable Container
 
-A modern TypeScript library for managing draggable and resizable containers with plugin system support.
+[![npm version](https://img.shields.io/npm/v/@alekstar79/draggable-resizable-container.svg)](https://www.npmjs.com/package/@alekstar79/draggable-resizable-container)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-<!-- TOC -->
-* [Draggable Resizable Container](#draggable-resizable-container)
-  * [Features](#features)
-  * [Installation](#installation)
-  * [Quick Start](#quick-start)
-  * [Plugins](#plugins)
-    * [Available Plugins](#available-plugins)
-    * [Using Plugins](#using-plugins)
-  * [Configuration](#configuration)
-  * [Development](#development)
-  * [Browser Support](#browser-support)
-  * [License](#license)
-<!-- TOC -->
+A modern, lightweight, and extensible TypeScript library for creating draggable and resizable containers (windows, dialogs) in your web applications. It features a reactive core, a powerful plugin system, and a clean API.
+
+![banner](banner.svg)
 
 ## Features
 
-- 🎯 Draggable containers with smooth movement
-- 📏 Resizable containers with multiple handle directions
-- 🔌 Extensible plugin system
-- 🎨 Reactive state management
-- 📱 Touch device support
-- 🎛️ Multiple movement modes (smooth, pinned, snap)
-- 🧩 Template loading system
-- 💾 State persistence
-- 🧪 Comprehensive demo application
+- **Draggable & Resizable**: Smooth, performant dragging and resizing of containers with multiple handle directions.
+- **Reactive Core**: Built with `@alekstar79/reactive-event-system` for efficient state management and event handling.
+- **Extensible Plugin System**: Easily add new features like snapping, docking, or state persistence.
+- **Rich Event System**: Subscribe to a wide range of events (`dragStart`, `drag`, `dragEnd`, `resize`, etc.).
+- **Boundary Constraints**: Confine containers to the viewport or a parent element.
+- **Customizable**: Control movement direction, resize handles, and more.
+- **Touch Device Support**: Works on both desktop and mobile devices.
+- **Template Loading**: A system for loading content from HTML templates.
+- **State Persistence**: Save and restore container states using `localStorage`.
+- **TypeScript First**: Written entirely in TypeScript for strong typing and better developer experience.
 
 ## Installation
 
+You can install the library using npm or yarn:
+
 ```bash
-npm install @alekstar79/container-manager
+npm install @alekstar79/draggable-resizable-container
 ```
+
+or
+
+```bash
+yarn add @alekstar79/draggable-resizable-container
+```
+
+You also need to import the base styles for the library to work correctly.
+
+```javascript
+import '@alekstar79/draggable-resizable-container/styles';
+```
+
 ## Quick Start
 
-```typescript
-import { ContainerManager } from '@alekstar79/container-manager'
-import { SnappingPlugin } from '@alekstar79/container-manager/plugins'
+Here's a simple example of how to create a draggable and resizable container.
 
-// Create a container element
-const container = document.createElement('div')
-container.className = 'container'
-document.body.appendChild(container)
+**HTML:**
 
-// Initialize container manager
-const manager = new ContainerManager(container, {
-  mode: 'smooth',
-  boundaries: { minWidth: 200, minHeight: 150 },
-  resize: { enabled: true, directions: ['se'] }
-})
-
-// Add plugins
-manager.use(new SnappingPlugin({ snapStep: 30 }))
+```html
+<div id="my-container" style="width: 300px; height: 200px; top: 50px; left: 50px;">
+  <div data-drag-handle>Drag Me</div>
+  <div class="content">
+    <p>This is a draggable and resizable container.</p>
+  </div>
+</div>
 ```
 
-## Plugins
-
-### Available Plugins
-
-- SnappingPlugin: Grid-based movement snapping
-- EdgeDockingPlugin: Dock containers to screen edges (experimental)
-- StatePersistencePlugin: Save/restore container states
-- LoggingPlugin: Debug and monitoring
-
-### Using Plugins
+**TypeScript:**
 
 ```typescript
-import { SnappingPlugin, StatePersistencePlugin } from '@alekstar79/container-manager/plugins'
+import { ContainerManager } from '@alekstar79/draggable-resizable-container';
+import '@alekstar79/draggable-resizable-container/styles';
 
-manager
-.use(new SnappingPlugin({ snapStep: 20 }))
-.use(new StatePersistencePlugin(), { containerId: 'my-container' })
-```
+const containerElement = document.getElementById('my-container');
 
-## Configuration
+if (containerElement) {
+  const manager = new ContainerManager(containerElement, {
+    // Optional configuration
+    constrainToViewport: true,
+    resize: {
+      enabled: true,
+      directions: ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'],
+    },
+  });
 
-```typescript
-interface ContainerConfig {
-  mode: 'smooth' | 'pinned' | 'snap'
-  boundaries: {
-    minWidth?: number
-    minHeight?: number  
-    maxWidth?: number
-    maxHeight?: number
-  }
-  resize: {
-    enabled: boolean
-    directions: ResizeDirection[]
-  }
-  constrainToViewport: boolean
-  constrainToParent?: boolean
-  autoAdjust?: AutoAdjustConfig
+  // Listen to events
+  manager.on('dragEnd', (event) => {
+    console.log('Drag ended at:', event.state);
+  });
 }
 ```
+
+## `ContainerManager` API
+
+The `ContainerManager` is the core class of the library.
+
+### `new ContainerManager(element, config)`
+
+Creates a new `ContainerManager` instance.
+
+- `element`: The `HTMLElement` to be managed.
+- `config` (optional): A `ContainerConfig` object for customization.
+
+### `ContainerConfig`
+
+| Property              | Type            | Description                                                                    |
+|-----------------------|-----------------|--------------------------------------------------------------------------------|
+| `mode`                | `MovementMode`  | `'smooth'` (default) or `'pinned'`.                                            |
+| `boundaries`          | `Boundaries`    | An object with `minWidth`, `minHeight`, `maxWidth`, `maxHeight`.               |
+| `draggingDirection`   | `DirectionMode` | `'all'` (default), `'horizontal'`, or `'vertical'`.                            |
+| `constrainToViewport` | `boolean`       | If `true`, constrains the container to the viewport. Default is `false`.       |
+| `constrainToParent`   | `boolean`       | If `true`, constrains the container to its parent element. Default is `false`. |
+| `resize`              | `ResizeConfig`  | Configuration for resizing.                                                    |
+
+### Methods
+
+- `getState(): ContainerState`: Returns the current state (`x`, `y`, `width`, `height`) of the container.
+- `setState(state: Partial<ContainerState>)`: Sets the state of the container.
+- `getMode(): MovementMode`: Returns the current movement mode.
+- `setMode(mode: MovementMode)`: Sets the movement mode.
+- `getDirection(): DirectionMode`: Returns the current dragging direction.
+- `setDirection(direction: DirectionMode)`: Sets the dragging direction.
+- `on(event: string, callback: (data: ContainerEvent) => void)`: Subscribes to an event.
+- `off(event: string, callback: (data: ContainerEvent) => void)`: Unsubscribes from an event.
+- `destroy()`: Cleans up the `ContainerManager` instance and removes event listeners.
+
+### Events
+
+You can subscribe to the following events using the `on` method:
+
+- `dragStart`, `drag`, `dragEnd`
+- `resizeStart`, `resize`, `resizeEnd`
+- `modeChange`
+- `stateChange`
+- `viewportResize`
+
+## Plugin System
+
+The library has a powerful plugin system that allows you to extend its functionality.
+
+### Using a Plugin
+
+To use a plugin, simply import it and pass it to the `use` method of your `ContainerManager` instance.
+
+```typescript
+import { ContainerManager } from '@alekstar79/draggable-resizable-container';
+import { SnappingPlugin } from '@alekstar79/draggable-resizable-container/plugins';
+
+const manager = new ContainerManager(containerElement);
+
+manager.use(new SnappingPlugin({
+  snapStep: 20,
+  enabled: true,
+}));
+```
+
+### Included Plugins
+
+#### `SnappingPlugin`
+
+Adds snapping functionality to the container.
+
+**Options:**
+
+- `snapStep`: The size of the grid to snap to (in pixels). Default is `10`.
+- `enabled`: Whether snapping is enabled. Default is `true`.
+
+**Methods added to `ContainerManager`:**
+
+- `setSnapStep(step: number)`
+- `setSnappingEnabled(enabled: boolean)`
+- `getSnappingConfig(): SnappingPluginOptions`
+
+#### `EdgeDockingPlugin`
+
+Allows containers to be "docked" to the edges of the screen.
+
+**Options:**
+
+- `edgeThreshold`: The distance from the edge (in pixels) at which docking is triggered. Default is `30`.
+- `visiblePeek`: The amount of the container (in pixels) that remains visible when docked. Default is `20`.
+
+**Methods added to `ContainerManager`:**
+
+- `isContainerDocked(element: HTMLElement): boolean`
+- `getContainerDockEdge(element: HTMLElement): Edge | null`
+
+#### `StatePersistencePlugin`
+
+Saves the state of containers to `localStorage` and restores it on page load.
+
+**Options:**
+
+- `containerId`: A unique ID for the container, required for persistence.
+- `isDemo`: A flag to indicate if the container is part of the demo (for demo-specific logic).
+
+**Example:**
+
+```typescript
+import { StatePersistencePlugin } from '@alekstar79/draggable-resizable-container/plugins';
+
+manager.use(new StatePersistencePlugin({
+  containerId: 'my-unique-container-id',
+}));
+```
+
+## Utilities
+
+The library also exports several utility classes that you can use.
+
+### `ContainerInitializer`
+
+A simple utility for creating a container element.
+
+```typescript
+import { ContainerInitializer } from '@alekstar79/draggable-resizable-container';
+
+const newContainer = ContainerInitializer.createContainerElement(400, 250, 100, 100);
+document.body.appendChild(newContainer);
+```
+
+### `ContentCreator` and `TemplateLoader`
+
+These utilities help with managing the content of your containers, including loading HTML templates.
+
+```typescript
+import { ContentCreator, getTemplateLoader, initializeTemplateSystem } from '@alekstar79/draggable-resizable-container';
+
+// Initialize the template system once in your app
+await initializeTemplateSystem();
+
+const templateLoader = getTemplateLoader();
+const contentCreator = new ContentCreator(templateLoader);
+
+// Load content from a template
+await contentCreator.createContent({ template: 'my-template-name' }, containerElement);
+```
+
 ## Development
 
 ```bash
@@ -120,6 +252,10 @@ npm run type-check
 - Safari 14+
 - Edge 88+
 
+## Contributing
+
+Contributions are welcome! Please feel free to submit a pull request.
+
 ## License
 
-MIT © 2025 @alekstar79
+This project is licensed under the MIT License.
