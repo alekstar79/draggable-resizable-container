@@ -51,38 +51,25 @@ Here's a simple example of how to create a draggable and resizable container.
 **HTML:**
 
 ```html
-<div id="my-container" style="width: 300px; height: 200px; top: 50px; left: 50px;">
-  <div data-drag-handle>Drag Me</div>
-  <div class="content">
-    <p>This is a draggable and resizable container.</p>
-  </div>
-</div>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draggable and Resizable Container</title>
+  <link
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css"
+    rel="stylesheet"
+  >
+  <script src="src/index.ts" type="module"></script>
+</head>
+<body></body>
+</html>
 ```
 
 **TypeScript:**
 
-```typescript
-import { ContainerManager } from '@alekstar79/draggable-resizable-container'
-import '@alekstar79/draggable-resizable-container/styles.css'
-
-const containerElement = document.getElementById('my-container')
-
-if (containerElement) {
-  const manager = new ContainerManager(containerElement, {
-    // Optional configuration
-    constrainToViewport: true,
-    resize: {
-      enabled: true,
-      directions: ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
-    }
-  })
-
-  // Listen to events
-  manager.on('dragEnd', (event) => {
-    console.log('Drag ended at:', event.state)
-  })
-}
-```
+- See code from the [example](example)
 
 ## `ContainerManager` API
 

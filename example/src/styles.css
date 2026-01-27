@@ -1,0 +1,347 @@
+/* CSS variables for consistent theming */
+:root {
+  --primary-color: #3b82f6;
+  --primary-hover: #2563eb;
+  --success-color: #10b981;
+  --warning-color: #f59e0b;
+  --danger-color: #ef4444;
+  --danger-hover: #dc2626;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-400: #9ca3af;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+
+  --border-radius: 8px;
+  --border-radius-lg: 12px;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Reset and base styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  position: relative;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  color: var(--gray-800);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* Enhanced drag handle for demo */
+.enhanced-drag-handle {
+  height: 40px;
+  background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+  border-bottom: 1px solid var(--gray-200);
+  cursor: grab;
+  display: flex;
+  align-items: center;
+  transition: var(--transition);
+}
+
+.enhanced-drag-handle:hover {
+  background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-200) 100%);
+}
+
+.enhanced-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Animation for new containers */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: var(--shadow-lg);
+  }
+  50% {
+    box-shadow: var(--shadow-lg), 0 0 20px rgba(59, 130, 246, 0.3);
+  }
+}
+
+.container.new {
+  animation: slideIn 0.4s ease-out, glowPulse 2s ease-in-out infinite;
+}
+
+/* Enhanced content area */
+.enhanced-content {
+  padding: 16px;
+}
+
+/* Focus styles for accessibility */
+.btn:focus-visible,
+.mode-btn:focus-visible,
+.demo-controls-toggle:focus-visible {
+  outline: 2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Pin button active state */
+.pin-btn.active {
+  background-color: transparent;
+  color: var(--gray-500);
+}
+
+.snap-btn.active {
+  background-color: transparent;
+  color: var(--gray-500);
+}
+
+.direction-btn.active {
+  background-color: transparent;
+  color: var(--gray-500);
+}
+
+.close-btn.active {
+  background-color: transparent;
+  color: var(--gray-500);
+}
+
+/* Content section improvements */
+.content-section {
+  padding: 8px;
+}
+
+.feature-list {
+  margin: 12px 0;
+}
+
+.feature-item {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--gray-100);
+  font-size: 0.9rem;
+}
+
+.feature-item:last-child {
+  border-bottom: none;
+}
+
+/* Maximize button styles */
+.maximize-btn.active {
+  background-color: transparent;
+  color: var(--gray-500);
+}
+
+/* Animation for maximize/restore */
+@keyframes maximizeIn {
+  from {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.container[data-maximized="true"] {
+  animation: maximizeIn 0.3s ease-out;
+  z-index: 10000 !important;
+}
+
+@media (max-width: 768px) {
+  .container[data-maximized="true"] {
+    border-radius: 0;
+  }
+}
+
+/* Disabled button styles */
+.btn-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* Advanced container styles */
+.advanced-container {
+  border-width: 2px;
+  box-shadow: var(--shadow-lg);
+}
+
+.advanced-container:hover {
+  box-shadow: var(--shadow-xl);
+}
+
+/* Content info styles */
+.content-info {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--gray-600);
+}
+
+/* Edge Docking System Styles */
+.edge-docked {
+  position: fixed !important;
+  z-index: 1000;
+  transition: all 0.3s ease-out;
+  box-shadow: var(--shadow-lg);
+}
+
+/* Top edge docking */
+.edge-docked-top {
+  top: 0;
+  transform: translateY(calc(-100% + 20px));
+  left: 0;
+  width: 100%;
+  border-top: 3px solid transparent;
+}
+
+.edge-docked-top:hover,
+.edge-docked-top.edge-docked-visible {
+  transform: translateY(10px); /* 10px offset from top edge */
+  border-top-color: rgba(59, 130, 246, 0.3);
+}
+
+/* Bottom edge docking */
+.edge-docked-bottom {
+  bottom: 0;
+  transform: translateY(calc(100% - 20px));
+  left: 0;
+  width: 100%;
+  border-bottom: 3px solid transparent;
+}
+
+.edge-docked-bottom:hover,
+.edge-docked-bottom.edge-docked-visible {
+  transform: translateY(-10px); /* 10px offset from bottom edge */
+  border-bottom-color: rgba(59, 130, 246, 0.3);
+}
+
+/* Left edge docking */
+.edge-docked-left {
+  left: 0;
+  transform: translateX(calc(-100% + 20px));
+  top: 0;
+  height: 100%;
+  border-left: 3px solid transparent;
+}
+
+.edge-docked-left:hover,
+.edge-docked-left.edge-docked-visible {
+  transform: translateX(10px); /* 10px offset from left edge */
+  border-left-color: rgba(59, 130, 246, 0.3);
+}
+
+/* Right edge docking */
+.edge-docked-right {
+  right: 0;
+  transform: translateX(calc(100% - 20px));
+  top: 0;
+  height: 100%;
+  border-right: 3px solid transparent;
+}
+
+.edge-docked-right:hover,
+.edge-docked-right.edge-docked-visible {
+  transform: translateX(-10px); /* 10px offset from right edge */
+  border-right-color: rgba(59, 130, 246, 0.3);
+}
+
+/* Edge docking hints */
+.edge-dock-hint {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.edge-dock-hint-top {
+  border-top: 3px solid #3b82f6 !important;
+  box-shadow: inset 0 5px 10px -5px rgba(59, 130, 246, 0.3);
+}
+
+.edge-dock-hint-bottom {
+  border-bottom: 3px solid #3b82f6 !important;
+  box-shadow: inset 0 -5px 10px -5px rgba(59, 130, 246, 0.3);
+}
+
+.edge-dock-hint-left {
+  border-left: 3px solid #3b82f6 !important;
+  box-shadow: inset 5px 0 10px -5px rgba(59, 130, 246, 0.3);
+}
+
+.edge-dock-hint-right {
+  border-right: 3px solid #3b82f6 !important;
+  box-shadow: inset -5px 0 10px -5px rgba(59, 130, 246, 0.3);
+}
+
+.edge-dock-blocked {
+  border-color: #ef4444 !important;
+  box-shadow: inset 0 0 10px -2px rgba(239, 68, 68, 0.3) !important;
+}
+
+/* Container states for edge docking */
+.container[data-docked="true"] {
+  border-style: solid !important;
+  opacity: 0.95;
+}
+
+.container[data-docked="true"]:hover {
+  opacity: 1;
+  box-shadow: var(--shadow-xl);
+}
+
+/* Responsive adjustments for edge-docked containers */
+@media (max-width: 768px) {
+  .edge-docked-top,
+  .edge-docked-bottom {
+    width: 100% !important;
+    left: 0 !important;
+    transform: translateY(calc(-100% + 15px));
+  }
+
+  .edge-docked-top:hover,
+  .edge-docked-top.edge-docked-visible {
+    transform: translateY(5px);
+  }
+
+  .edge-docked-bottom:hover,
+  .edge-docked-bottom.edge-docked-visible {
+    transform: translateY(-5px);
+  }
+
+  .edge-docked-left,
+  .edge-docked-right {
+    height: 50% !important;
+    top: 25% !important;
+    transform: translateX(calc(-100% + 15px));
+  }
+
+  .edge-docked-left:hover,
+  .edge-docked-left.edge-docked-visible {
+    transform: translateX(5px);
+  }
+
+  .edge-docked-right:hover,
+  .edge-docked-right.edge-docked-visible {
+    transform: translateX(-5px);
+  }
+}
