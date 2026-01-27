@@ -1,11 +1,6 @@
 import { ContainerManager, ContainerInitializer } from '../'
 
-import {
-  EdgeDockingPlugin,
-  SnappingPlugin,
-  StatePersistencePlugin
-} from '../plugins'
-
+import { EdgeDockingPlugin, SnappingPlugin, StatePersistencePlugin } from '../plugins'
 import { ContentCreator, NotificationSystem, getState, StateInterface } from '../utils'
 import { DemoContainerFactory } from './DemoContainerFactory'
 import {

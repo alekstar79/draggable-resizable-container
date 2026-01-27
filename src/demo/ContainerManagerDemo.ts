@@ -153,23 +153,23 @@ export class ContainerManagerDemo
     const content = await this.getContentForSavedState(containerId, savedState)
     const config = this.demoFactory.getDemoConfig(containerId)
     await this.containerOrchestrator.createContainer({
+      containerId,
+      content,
       x: savedState.x,
       y: savedState.y,
-      width: savedState.width,
-      height: savedState.height,
-      content,
-      type: savedState.containerType,
       title: savedState.title,
       color: savedState.color,
+      width: savedState.width,
+      height: savedState.height,
+      type: savedState.containerType,
       draggingDirection: savedState.draggingDirection,
       useSnapping: savedState.useSnapping,
-      containerId,
       boundaries: config?.boundaries || savedState.boundaries || {},
       constrainToParent: !!savedState.parentElementId,
-      restoreState: true,
-      resize: savedState.resize,
       storable: this.demoFactory.isDemoContainer(containerId),
-      mode: savedState.mode
+      resize: savedState.resize,
+      mode: savedState.mode,
+      restoreState: true
     })
 
     StatePersistencePlugin.updateContainerState(containerId, {
