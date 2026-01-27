@@ -41,7 +41,7 @@ yarn add @alekstar79/draggable-resizable-container
 You also need to import the base styles for the library to work correctly.
 
 ```javascript
-import '@alekstar79/draggable-resizable-container/styles';
+import '@alekstar79/draggable-resizable-container/styles.css'
 ```
 
 ## Quick Start
@@ -62,10 +62,10 @@ Here's a simple example of how to create a draggable and resizable container.
 **TypeScript:**
 
 ```typescript
-import { ContainerManager } from '@alekstar79/draggable-resizable-container';
-import '@alekstar79/draggable-resizable-container/styles';
+import { ContainerManager } from '@alekstar79/draggable-resizable-container'
+import '@alekstar79/draggable-resizable-container/styles.css'
 
-const containerElement = document.getElementById('my-container');
+const containerElement = document.getElementById('my-container')
 
 if (containerElement) {
   const manager = new ContainerManager(containerElement, {
@@ -73,14 +73,14 @@ if (containerElement) {
     constrainToViewport: true,
     resize: {
       enabled: true,
-      directions: ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'],
-    },
-  });
+      directions: ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
+    }
+  })
 
   // Listen to events
   manager.on('dragEnd', (event) => {
-    console.log('Drag ended at:', event.state);
-  });
+    console.log('Drag ended at:', event.state)
+  })
 }
 ```
 
@@ -137,8 +137,7 @@ The library has a powerful plugin system that allows you to extend its functiona
 To use a plugin, simply import it and pass it to the `use` method of your `ContainerManager` instance.
 
 ```typescript
-import { ContainerManager } from '@alekstar79/draggable-resizable-container';
-import { SnappingPlugin } from '@alekstar79/draggable-resizable-container/plugins';
+import { ContainerManager, SnappingPlugin } from '@alekstar79/draggable-resizable-container'
 
 const manager = new ContainerManager(containerElement);
 
@@ -191,11 +190,11 @@ Saves the state of containers to `localStorage` and restores it on page load.
 **Example:**
 
 ```typescript
-import { StatePersistencePlugin } from '@alekstar79/draggable-resizable-container/plugins';
+import { StatePersistencePlugin } from '@alekstar79/draggable-resizable-container'
 
 manager.use(new StatePersistencePlugin({
   containerId: 'my-unique-container-id',
-}));
+}))
 ```
 
 ## Utilities
@@ -207,10 +206,10 @@ The library also exports several utility classes that you can use.
 A simple utility for creating a container element.
 
 ```typescript
-import { ContainerInitializer } from '@alekstar79/draggable-resizable-container';
+import { ContainerInitializer } from '@alekstar79/draggable-resizable-container'
 
-const newContainer = ContainerInitializer.createContainerElement(400, 250, 100, 100);
-document.body.appendChild(newContainer);
+const newContainer = ContainerInitializer.createContainerElement(400, 250, 100, 100)
+document.body.appendChild(newContainer)
 ```
 
 ### `ContentCreator` and `TemplateLoader`
@@ -218,16 +217,16 @@ document.body.appendChild(newContainer);
 These utilities help with managing the content of your containers, including loading HTML templates.
 
 ```typescript
-import { ContentCreator, getTemplateLoader, initializeTemplateSystem } from '@alekstar79/draggable-resizable-container';
+import { ContentCreator, getTemplateLoader, initializeTemplateSystem } from '@alekstar79/draggable-resizable-container'
 
 // Initialize the template system once in your app
-await initializeTemplateSystem();
+await initializeTemplateSystem()
 
-const templateLoader = getTemplateLoader();
-const contentCreator = new ContentCreator(templateLoader);
+const templateLoader = getTemplateLoader()
+const contentCreator = new ContentCreator(templateLoader)
 
 // Load content from a template
-await contentCreator.createContent({ template: 'my-template-name' }, containerElement);
+await contentCreator.createContent({ template: 'my-template-name' }, containerElement)
 ```
 
 ## Development
