@@ -18,8 +18,8 @@ export type {
   MovementMode
 } from './core/types'
 
-export type { StateInterface } from './utils'
-export type { TemplateConfig } from './utils/TemplateLoader'
+export type { StateInterface, TemplateConfig } from './utils'
+export type { SavedContainerState } from './plugins'
 
 export { ContainerManager } from './core/ContainerManager'
 
