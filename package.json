@@ -1,6 +1,6 @@
 {
   "name": "@alekstar79/draggable-resizable-container",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "A modern TypeScript library for managing draggable and resizable containers",
   "author": "Aleksey Tarasenko <alekstar79@yandex.ru>",
   "license": "MIT",

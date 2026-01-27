@@ -40,5 +40,3 @@ export {
   SnappingPlugin,
   StatePersistencePlugin
 } from './plugins'
-
-import './styles/base.css'

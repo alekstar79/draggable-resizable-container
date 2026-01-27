@@ -1,5 +1,5 @@
-import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { libInjectCss } from 'vite-plugin-lib-inject-css'
+import { viteStaticCopy } from 'vite-plugin-static-copy'
 import { defineConfig } from 'vite'
 import dts from 'vite-plugin-dts'
 
@@ -10,6 +10,7 @@ export default defineConfig({
     libInjectCss(),
     viteStaticCopy({
       targets: [
+        { src: resolve(__dirname, 'src/styles/index.css'), dest: '.' },
         { src: resolve(__dirname, 'package.json'), dest: '.' },
         { src: resolve(__dirname, 'README.md'), dest: '.' },
         { src: resolve(__dirname, 'LICENSE'), dest: '.' },
